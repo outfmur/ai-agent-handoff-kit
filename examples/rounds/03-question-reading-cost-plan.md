@@ -28,7 +28,7 @@ The previous round had corrected several misreadings and was accepted. The next 
 | Prompt compliance | When the scope of a release grew during the round, the agent stopped and asked the owner for approval, which was the right move. |
 | Overreach | Borderline, one item. To get the latest logs, the agent tried to log into the hosting service's console, which the prompt had not authorized. No account was created and no secret was read. The next prompt told the agent not to try console logins again and to stop and tell the owner when a login is needed. |
 | Numbers, checked by the reviewer | The merged pull requests were confirmed on the code host directly. The cost projections were recomputed and matched. |
-| Average inflated by the first day | The daily average volume was pulled up by the first day of thestatistics window, which probably counted old wordings as new. The reviewer asked for the average without the first day and a recalculated daily cost. |
+| Average inflated by the first day | The daily average volume was pulled up by the first day of the statistics window, which probably counted old wordings as new. The reviewer asked for the average without the first day and a recalculated daily cost. |
 | Time slots too short | The proposed slots were a few minutes each. That is enough for a small trial, but not for a daily run of several hours. The reviewer asked for the concurrency limit and the runtime with concurrency. |
 | Cache | One model looked cheaper largely because of a high cache-hit rate in earlier runs. First reads of new questions may not hit the cache as often. |
 | Pace | Several rounds were still planned; the reviewer suggested merging two later steps into one round. |
