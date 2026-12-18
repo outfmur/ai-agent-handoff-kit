@@ -172,5 +172,43 @@ class ExampleTests(unittest.TestCase):
             self.assertIn(needle, out)
 
 
+class ExtraCheckTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.prompt = write(self.tmp.name, "prompt.md", PROMPT)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_default_ignores_duplicate_rows(self):
+        rows = GOOD_ROWS + ["| 1.1 | Write the parser | not done | later |"]
+        code, out = run(self.prompt, write(self.tmp.name, "report.md", report_with(rows)))
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("duplicate", out)
+
+    def test_duplicate_warn_keeps_exit_zero(self):
+        rows = GOOD_ROWS + ["| 1.1 | Write the parser | not done | later |"]
+        code, out = run(self.prompt, write(self.tmp.name, "report.md", report_with(rows)),
+                        "--duplicate-check", "warn")
+        self.assertEqual(code, 0, out)
+        self.assertIn("warning: duplicate rows for task 1.1", out)
+
+    def test_duplicate_error_fails(self):
+        rows = GOOD_ROWS + ["| 1.1 | Write the parser | not done | later |"]
+        code, out = run(self.prompt, write(self.tmp.name, "report.md", report_with(rows)),
+                        "--duplicate-check", "error")
+        self.assertEqual(code, 1, out)
+        self.assertIn("duplicate rows for task 1.1", out)
+
+    def test_quota_record_required(self):
+        report = write(self.tmp.name, "report.md", report_with(GOOD_ROWS))
+        code, out = run(self.prompt, report, "--require-quota-record")
+        self.assertEqual(code, 1, out)
+        self.assertIn("no line naming the model", out)
+        with_quota = report_with(GOOD_ROWS) + "\nModel: example-model, mode: high. Weekly quota unchanged.\n"
+        code, out = run(self.prompt, write(self.tmp.name, "report2.md", with_quota), "--require-quota-record")
+        self.assertEqual(code, 0, out)
+
+
 if __name__ == "__main__":
     unittest.main()

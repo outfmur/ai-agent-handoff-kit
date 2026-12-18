@@ -3,6 +3,7 @@
 
 Usage:
     python tools/check_round.py PROMPT REPORT [--kickoff KICKOFF_DOC ...]
+        [--duplicate-check off|warn|error] [--require-quota-record]
 
 The prompt (and any kickoff documents) are scanned for task items: numbered or
 bulleted lines that sit under a numbered section heading such as "## 3. Scope"
@@ -18,6 +19,15 @@ containing "Handoff task status" or "交接任务完成状态", is then checked:
 
 Prints the gaps it found. Exit code 0 when there are no gaps, 1 when there
 are gaps, 2 on a usage or file error.
+
+Optional extra checks (added after the first release):
+
+  * --duplicate-check warn|error reports a task id that appears in more than
+    one row of the status table, because the first row silently wins. The
+    default is off, which keeps the original behaviour.
+  * --require-quota-record reports a report that has no line naming its model
+    or its quota use, so that every round log can record model, mode, session
+    length and plan. Off by default.
 
 What this script cannot check: whether the work drifted from the round's
 focus, whether the evidence is real, or whether earlier work was found and
@@ -271,6 +281,28 @@ def check(tasks: list[Task], table: tuple[list[str], list[Row]] | None) -> list[
     return gaps
 
 
+QUOTA_RE = re.compile(r"(quota|\bmodel\b|模型|额度)", re.IGNORECASE)
+
+
+def find_duplicates(table: tuple[list[str], list[Row]] | None) -> list[str]:
+    if table is None:
+        return []
+    seen: dict[str, list[int]] = {}
+    for r in table[1]:
+        if r.tid:
+            seen.setdefault(r.tid, []).append(r.line_no)
+    out = []
+    for tid, lines in seen.items():
+        if len(lines) > 1:
+            where = ", ".join(str(n) for n in lines)
+            out.append(f"duplicate rows for task {tid} (report lines {where}); only the first row is checked")
+    return out
+
+
+def has_quota_record(report: str) -> bool:
+    return any(QUOTA_RE.search(line) for line in report.splitlines())
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description="Check a round report's handoff-status table against the prompt's task list."
@@ -279,6 +311,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("report")
     ap.add_argument("--kickoff", action="append", default=[],
                     help="kickoff document whose task items must also appear (repeatable)")
+    ap.add_argument("--duplicate-check", choices=("off", "warn", "error"), default="off",
+                    help="report task ids that appear more than once in the status table")
+    ap.add_argument("--require-quota-record", action="store_true",
+                    help="report a report that never mentions its model or quota use")
     args = ap.parse_args(argv)
     try:
         tasks = extract_tasks(read_text(args.prompt), "prompt")
@@ -290,8 +326,19 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     table = find_status_table(report)
     gaps = check(tasks, table)
+    notes: list[str] = []
+    if args.duplicate_check != "off":
+        dups = find_duplicates(table)
+        if args.duplicate_check == "error":
+            gaps += dups
+        else:
+            notes += dups
+    if args.require_quota_record and not has_quota_record(report):
+        gaps.append("no line naming the model or quota use (--require-quota-record)")
     print(f"tasks found in prompt and kickoff documents: {len(tasks)}")
     print(f"rows in status table: {0 if table is None else len(table[1])}")
+    for n in notes:
+        print(f"  warning: {n}")
     if gaps:
         print(f"gaps: {len(gaps)}")
         for g in gaps:

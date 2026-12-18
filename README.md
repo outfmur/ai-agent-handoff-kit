@@ -2,7 +2,7 @@
 
 A practical method for handing long-running work on a large software project to an AI coding agent, one round at a time, and reviewing each round before the next one starts.
 
-It contains a round prompt template, a kickoff document template, a review checklist, a small checker script that verifies the status table at the end of each report, and three sanitized examples from real rounds.
+It contains a round prompt template, a kickoff document template, a review checklist, a small checker script that verifies the status table at the end of each report, and four sanitized examples from real rounds.
 
 ## The problem
 
@@ -133,7 +133,29 @@ After each review, add an entry to a round log: drift from focus, prompt violati
 
 The next prompt lists the open items from the review, and the next kickoff must account for each of them. Follow-up work that checks a fix goes to a new session.
 
+## Additions from later rounds
+
+In the days after the first release, more rounds added these practices.
+
+### 9. Write stop points and forbidden actions as a checklist
+
+Long sessions lose limits before they lose goals. Put the forbidden actions and the stop-and-ask situations in the prompt as an explicit list, and restate the scope whenever a confirmation uses broad words such as "keep going". See [checklists/stop-and-forbidden-checklist.md](checklists/stop-and-forbidden-checklist.md).
+
+### 10. Test isolation before trusting an independent review
+
+A new session can still inherit project instructions, hooks, connectors or file access. Before sending review material, check the reviewer environment and probe the files it must not read. In one round, the first ordinary review session could read two off-limits areas and was rejected; a temporary session with environment access turned off passed checks and eight file probes. See [checklists/independent-review-isolation.md](checklists/independent-review-isolation.md) and [example 4](examples/rounds/04-isolated-independent-review.md).
+
+### 11. Let the advisor rule and the agent write the next prompt
+
+Once the format is stable, the advisor can send short rulings and suggestions, and the coding agent writes the complete next-round prompt in the agreed format. The advisor then checks the draft against the rulings, because formatting can quietly widen or narrow a ruling. See [templates/rulings-and-next-prompt.md](templates/rulings-and-next-prompt.md).
+
+### 12. Record model, mode, session length and plan with every quota figure
+
+See [templates/session-quota-log.md](templates/session-quota-log.md).
+
 ## Sessions, quota and model choice
+
+- **Later observations (same setup: GPT-6.3-Astra in Persistent mode, $200/month ChatGPT plan, one account).** One long continuous session on a research lane ran for about 22 hours of active time, after subtracting a network outage, and used about 57 percentage points of the weekly quota. The next stage on the same lane, started in a fresh session, ran for about 3 hours 12 minutes and used 6 percentage points (from 35% to 29% remaining). These are rough meter readings, and the effect of session length is specific to this model and mode.
 
 - **Session length.** Long sessions drift and cost more. Set a target range for session length in the prompt tail for normal sessions, and start a new session for a new round or an independent review. One project's observations, December 2026, Codex CLI 0.177.3 in VS Code on the $200/month ChatGPT plan, model GPT-6.3-Astra in its Persistent mode (released a few days earlier; it lets one turn keep working for up to a 24-hour time budget): by the time a session had grown to about 800k (the session length Codex shows), it had used only about 1% of the weekly quota, but consumption sped up steadily as the session grew longer; one long first round on a research lane, run start to finish in a single Persistent session over roughly 10 hours, used about 20% of the weekly quota. These are rough readings of the quota meter from one account, not measurements, and other models or modes behave differently. Practical consequence: use Persistent only for a lane that truly needs long unattended work, keep it to one such session at a time, and start a fresh session once it gets long.
 - **Machine resources.** If the agent runs on a machine with limited memory, remind it in every prompt to close browsers and pages after use.
@@ -177,12 +199,16 @@ A round that stops at a stopping condition and reports it honestly can be accept
 |---|---|
 | [templates/round-prompt.md](templates/round-prompt.md) | Round prompt template with all parts and the standard tail. |
 | [templates/kickoff-doc.md](templates/kickoff-doc.md) | Template for the next round's kickoff document. |
+| [templates/rulings-and-next-prompt.md](templates/rulings-and-next-prompt.md) | How the advisor gives rulings and the agent writes the next-round prompt. |
+| [templates/session-quota-log.md](templates/session-quota-log.md) | Log template for model, mode, session length, plan and quota. |
 | [checklists/review-checklist.md](checklists/review-checklist.md) | Checklist for reviewing one round report, plus a push checklist. |
-| [tools/check_round.py](tools/check_round.py) | Status-table checker, Python standard library only. |
+| [checklists/stop-and-forbidden-checklist.md](checklists/stop-and-forbidden-checklist.md) | Forbidden actions and stop-and-ask situations to put in every prompt. |
+| [checklists/independent-review-isolation.md](checklists/independent-review-isolation.md) | Checklist and file probes for isolating an independent reviewer. |
+| [tools/check_round.py](tools/check_round.py) | Status-table checker, Python standard library only. Optional checks for duplicate rows and a missing model or quota record. |
 | [tests/test_check_round.py](tests/test_check_round.py) | Unit tests for the checker. |
 | [examples/synthetic-pass](examples/synthetic-pass) | Synthetic prompt and report with a complete status table (exit code 0). |
 | [examples/synthetic-gaps](examples/synthetic-gaps) | Synthetic prompt and report with several gaps (exit code 1). |
-| [examples/rounds](examples/rounds) | Three sanitized real rounds: prompt excerpt, report, review findings, follow-up, lessons. |
+| [examples/rounds](examples/rounds) | Four sanitized real rounds: prompt excerpt, report, review findings, follow-up, lessons. |
 
 ## About the author
 
@@ -194,4 +220,4 @@ MIT. See [LICENSE](LICENSE).
 
 ## 中文摘要
 
-这份作品讲的是：把一个长期大项目的工作分轮交给 AI 编程代理，并在每轮之后审核。和交接一个小任务不同，接手做了几个月的项目时，代理容易重做前人已经完成的工作，长会话容易跑偏，报告里的数字也可能有误导。做法是每轮给代理一份完整的提示词，写清目标、范围、验收标准和禁止事项；开工时先列出上一轮所有待办的状态；每一步前做三项自查（是否偏离本轮重点、是否违背提示词、是否与已有工作重复）；报告和下一轮开工文档末尾附交接任务完成状态表；审核方对照原提示词逐项审核，数字用第二种方法复算，并检查有没有越权。目录里有提示词模板、开工文档模板、审核清单、检查状态表的脚本和三段脱敏的真实轮次实例。
+这份作品讲的是：把一个长期大项目的工作分轮交给 AI 编程代理，并在每轮之后审核。和交接一个小任务不同，接手做了几个月的项目时，代理容易重做前人已经完成的工作，长会话容易跑偏，报告里的数字也可能有误导。做法是每轮给代理一份完整的提示词，写清目标、范围、验收标准和禁止事项；开工时先列出上一轮所有待办的状态；每一步前做三项自查（是否偏离本轮重点、是否违背提示词、是否与已有工作重复）；报告和下一轮开工文档末尾附交接任务完成状态表；审核方对照原提示词逐项审核，数字用第二种方法复算，并检查有没有越权。后来补充了停止点和禁止事项清单、独立审核的空环境隔离检查与文件探针、由审核方给裁定和执行方按格式写下一轮提示词的分工，以及记录模型、模式、会话长度和套餐的额度日志。目录里有提示词模板、开工文档模板、审核清单、检查状态表的脚本和四段脱敏的真实轮次实例。

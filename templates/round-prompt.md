@@ -66,7 +66,8 @@ Stop, write what you found into the report, and wait, when:
 3. Give every number with its denominator, and put raw examples next to the numbers.
 4. List each paid call separately with tokens and cost. *(optional)*
 5. Run tools/check_round.py on this prompt and the report, and paste its exit code and raw output at the end.
-6. End with the handoff task status table below.
+6. Record the model, mode, active session length, plan, and weekly quota at start and end.
+7. End with the handoff task status table below.
 
 ### Handoff task status
 

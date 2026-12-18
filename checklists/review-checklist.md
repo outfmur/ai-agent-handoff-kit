@@ -65,11 +65,13 @@ Mark each item yes, no, or not applicable, and write one line of evidence for ev
 ## 9. Independent review
 
 - [ ] After a change round, plan an independent review in a new session or an independent subagent, not in the session that wrote the code.
+- [ ] When the reviewer must not see the program's output or the answer key, check the isolation with [independent-review-isolation.md](independent-review-isolation.md), including the file probes.
 
 ## 10. Decision and log
 
 - [ ] Decide: accept, accept with follow-up items, or send back, and list the follow-up items for the next prompt.
 - [ ] Add an entry to the round log: drift from focus, prompt violations, repeated earlier work, overreach, spot-checked numbers, problems found, follow-up, model and quota used.
+- [ ] The quota entry names the model, the mode, the active session length and the plan ([session-quota-log.md](../templates/session-quota-log.md)).
 
 ## Push checklist (when a push is allowed)
 
